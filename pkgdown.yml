@@ -1,9 +1,9 @@
-pandoc: 3.1.11
-pkgdown: 2.2.0
+pandoc: 3.8.3
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   articles/midnight: midnight.html
-last_built: 2026-04-02T21:22Z
+last_built: 2026-08-09T18:28Z
 urls:
   reference: https://ryo-asashi.github.io/midnight/reference
   article: https://ryo-asashi.github.io/midnight/articles

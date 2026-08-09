@@ -1,6 +1,13 @@
 # Changelog
 
+## midnight 0.2.0.900
+
+- Updated the getting started article for compatibility with `midr`
+  0.6.1.
+
 ## midnight 0.2.0
+
+CRAN release: 2026-04-09
 
 ### New Features
 

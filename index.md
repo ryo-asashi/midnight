@@ -14,6 +14,7 @@ You can install the development version of midnight from
 [GitHub](https://github.com/) with:
 
 ``` r
+
 # install.packages("pak")
 pak::pak("ryo-asashi/midnight")
 ```
@@ -23,6 +24,7 @@ pak::pak("ryo-asashi/midnight")
 This is a basic example which shows you how to solve a common problem:
 
 ``` r
+
 library(tidymodels)
 library(midr)
 library(midnight)
@@ -33,6 +35,7 @@ nightfall() # activate midnight
 ```
 
 ``` r
+
 # split dataset into training / validating subsets
 set.seed(42)
 usecol <- c("mnth", "hr", "workingday", "weathersit",
@@ -48,6 +51,7 @@ valid <- testing(holdout)
 ### First-Order MID Model
 
 ``` r
+
 # create a first-order mid surrogate model
 mid_spec_1 <- mid_reg()
 mid_spec_1
@@ -81,6 +85,7 @@ augment(mid_1, new_data = valid) %>%
 ```
 
 ``` r
+
 imp_1 <- mid.importance(mid_1$fit, data = train)
 grid.arrange(nrow = 2,
  ggmid(imp_1),
@@ -93,6 +98,7 @@ grid.arrange(nrow = 2,
 ![](reference/figures/README-ggmid_1d_fit-1.png)
 
 ``` r
+
 par.midr(mar = c(1, 1, 0, 0))
 persp(mid_1$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
 ```
@@ -102,6 +108,7 @@ persp(mid_1$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
 ### Second-Order MID Model
 
 ``` r
+
 # create a second-order mid surrogate model via "custom formula"
 mid_spec_2 <- mid_reg(
   penalty = 0.000001,
@@ -153,6 +160,7 @@ augment(mid_2, new_data = valid) %>%
 ```
 
 ``` r
+
 imp_2 <- mid.importance(mid_2$fit, data = train)
 grid.arrange(nrow = 2,
  ggmid(imp_2, max.nterms = 15),
@@ -166,6 +174,7 @@ grid.arrange(nrow = 2,
 ![](reference/figures/README-ggmid_2d_fit-1.png)
 
 ``` r
+
 par.midr(mar = c(1, 1, 0, 0))
 persp(mid_2$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
 ```
@@ -175,6 +184,7 @@ persp(mid_2$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
 ## Tune MID Surrogate Models using ‘tune’
 
 ``` r
+
 # create a second-order mid surrogate model via "custom formula"
 # 
 mid_spec_3 <- mid_reg(
@@ -223,6 +233,7 @@ tune_best
 ```
 
 ``` r
+
 # create a second-order mid surrogate model via "custom formula"
 mid_spec_4 <- mid_reg(
   params_main = tune_best$params_main,
@@ -271,6 +282,7 @@ augment(mid_tune, new_data = valid) %>%
 ```
 
 ``` r
+
 imp_tune <- mid.importance(mid_tune$fit, data = train)
 grid.arrange(nrow = 2,
  ggmid(imp_tune, max.nterms = 15),
@@ -284,6 +296,7 @@ grid.arrange(nrow = 2,
 ![](reference/figures/README-ggmid_tune_fit-1.png)
 
 ``` r
+
 par.midr(mar = c(1, 1, 0, 0))
 persp(mid_tune$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
 ```
@@ -293,6 +306,7 @@ persp(mid_tune$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
 ## Compare MID Models
 
 ``` r
+
 # construct a midlist object
 mids <- midlist(
   "1d" = mid_1$fit,

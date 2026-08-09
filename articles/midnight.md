@@ -25,6 +25,7 @@ syntax, enabling pipeline-based workflows for model fitting and
 hyperparameter tuning.
 
 ``` r
+
 library(midr)
 library(midnight)
 library(parsnip)
@@ -66,6 +67,7 @@ compare standard **RcppEigen** implementations with the matrix-based
 solvers provided by **midnight**.
 
 ``` r
+
 # standard RcppEigen solver
 fit1 <- RcppEigen::fastLm(
   Ozone ~ Wind + Solar.R, na.omit(airquality)
@@ -104,12 +106,16 @@ using
 [`nightfall()`](https://ryo-asashi.github.io/midnight/reference/nightfall.md).
 
 ``` r
+
 # activate midnight package
 nightfall()
 
 mids <- mid_reg(
   params_main = 50, # k
   penalty = 5 # lambda
+) |> set_engine(
+  "midr",
+  method = "qr" # one of "qr", "unpivoted.qr", "ldlt", "llt", or "svd"  
 ) |>
   fit(cbind(Ozone, Temp) ~ (Wind + Solar.R) ^ 2, airquality)
 #> custom solver 'qr' is used
@@ -121,7 +127,7 @@ mids
 #> Call:
 #> interpret(formula = cbind(Ozone, Temp) ~ (Wind + Solar.R)^2,
 #>  data = data, model = NULL, weights = NULL, k = 50, k2 = NULL,
-#>  lambda = 5, terms = terms)
+#>  lambda = 5, terms = terms, method = "qr")
 #> 
 #> Intercept: 42.099, 77.793
 #> 
@@ -154,6 +160,7 @@ Using `ggmid(type = 'beeswarm')`, as well as `'violinplot'` or
 to understand the impact of individual variables and their interactions.
 
 ``` r
+
 imp <- mid.importance(mid$fit, data = airquality)
 p1 <- ggmid(imp, type = "beeswarm", theme = "Hokusai3") +
   theme(legend.position = "bottom")
@@ -171,6 +178,7 @@ The S3 method of [`persp()`](https://rdrr.io/r/graphics/persp.html) for
 of two predictors.
 
 ``` r
+
 par.midr(mar = c(0, 0, 0, 0))
 persp(mid$fit, "Wind:Solar.R", theta = 45, phi = 30)
 ```
