@@ -76,6 +76,9 @@ nightfall()
 mids <- mid_reg(
   params_main = 50, # k
   penalty = 5 # lambda
+) |> set_engine(
+  "midr",
+  method = "qr" # one of "qr", "unpivoted.qr", "ldlt", "llt", or "svd"  
 ) |>
   fit(cbind(Ozone, Temp) ~ (Wind + Solar.R) ^ 2, airquality)
 
