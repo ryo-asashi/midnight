@@ -18,7 +18,7 @@ img {
 
     <a class="navbar-brand me-2" href="../index.html">midnight</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.900</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.901</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,13 +111,15 @@ The resulting sum is plotted as the height on the z-axis.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Create a basic perspective plot</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html" class="external-link">persp</a></span><span class="op">(</span><span class="va">mid</span>, xvar <span class="op">=</span> <span class="st">"wt"</span>, yvar <span class="op">=</span> <span class="st">"hp"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="persp.mid-1.png" alt="" width="700" height="433"></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in persp.mid(mid, xvar = "wt", yvar = "hp"):</span> argument "pair" is missing, with no default</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Customize the plot by passing arguments to graphics:::persp.default()</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html" class="external-link">persp</a></span><span class="op">(</span><span class="va">mid</span>, <span class="st">"wt"</span>, <span class="st">"hp"</span>, theta <span class="op">=</span> <span class="fl">210</span>, phi <span class="op">=</span> <span class="fl">20</span>, col <span class="op">=</span> <span class="st">"lightblue"</span>, shade <span class="op">=</span> <span class="fl">.5</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="persp.mid-2.png" alt="" width="700" height="433"></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in persp.mid(mid, "wt", "hp", theta = 210, phi = 20, col = "lightblue",     shade = 0.5):</span> 'pair' string must contain one of the operators: '*', '+', or ':'</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html" class="external-link">persp</a></span><span class="op">(</span><span class="va">mid</span>, <span class="st">"factor(am):wt"</span>, theta <span class="op">=</span> <span class="fl">210</span>, shade <span class="op">=</span> <span class="fl">.2</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="persp.mid-3.png" alt="" width="700" height="433"></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>no matching terms found for 'factor(am):wt': the plot will be flat</span>
+<span class="r-plt img"><img src="persp.mid-1.png" alt="" width="700" height="433"></span>
+<span class="r-err co"><span class="r-pr">#&gt;</span> <span class="error">Error in persp.default(theta = 210, shade = 0.2, x = c(0.501, 1.499, 1.501, 2.499), y = c(1.513, 1.59281632653061, 1.67263265306122, 1.75244897959184, 1.83226530612245, 1.91208163265306, 1.99189795918367, 2.07171428571429, 2.1515306122449, 2.23134693877551, 2.31116326530612, 2.39097959183673, 2.47079591836735, 2.55061224489796, 2.63042857142857, 2.71024489795918, 2.7900612244898, 2.86987755102041, 2.94969387755102, 3.02951020408163, 3.10932653061225, 3.18914285714286, 3.26895918367347, 3.34877551020408, 3.42859183673469, 3.50840816326531, 3.58822448979592, 3.66804081632653, 3.74785714285714, 3.82767346938776, 3.90748979591837, 3.98730612244898, 4.06712244897959, 4.1469387755102, 4.22675510204082, 4.30657142857143, 4.38638775510204, 4.46620408163265, 4.54602040816327, 4.62583673469388, 4.70565306122449, 4.7854693877551, 4.86528571428572, 4.94510204081633, 5.02491836734694, 5.10473469387755, 5.18455102040816, 5.26436734693878, 5.34418367346939, 5.424), z = structure(c(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), dim = c(4L, 50L)), xlab = "factor(am)", ylab = "wt",     zlab = "mid"):</span> invalid 'z' limits</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

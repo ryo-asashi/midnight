@@ -1,5 +1,11 @@
 # Changelog
 
+## midnight 0.2.0.901
+
+- Rewrote
+  [`persp.mid()`](https://ryo-asashi.github.io/midnight/reference/persp.mid.md)
+  to make it more flexible.
+
 ## midnight 0.2.0.900
 
 - Updated the getting started article for compatibility with `midr`
