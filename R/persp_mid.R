@@ -16,17 +16,17 @@
 #' mid <- midr::interpret(mpg ~ wt * hp + factor(am), data = mtcars, lambda = .5)
 #'
 #' # Plot the sum of the main effects and their interaction
-#' persp(mid, pair = "wt * hp", theta = 210, phi = 20)
+#' persp(mid, pair = "wt*hp", theta = 210, phi = 20)
 #'
 #' # Plot only the interaction effect
-#' persp(mid, pair = "wt : hp", theta = 210, phi = 20)
+#' persp(mid, pair = "wt:hp", theta = 210, phi = 20)
 #'
 #' # Plot the additive main effects with a higher resolution
-#' persp(mid, pair = "wt + hp", resolution = 100L, theta = 210)
+#' persp(mid, pair = "wt+hp", resolution = 100L, theta = 210, phi = 20)
 #' @returns
 #' \code{persp.mid()} invisibly returns the viewing transformation matrix.
 #'
-#' @seealso \code{\link[graphics]{persp}}, \code{\link{plot.mid}}
+#' @seealso \code{\link[graphics]{persp}}, \code{\link[midr]{plot.mid}}
 #'
 #' @exportS3Method graphics::persp
 #'

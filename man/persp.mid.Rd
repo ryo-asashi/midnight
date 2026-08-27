@@ -4,42 +4,39 @@
 \alias{persp.mid}
 \title{Perspective Plot of MID Effects}
 \usage{
-\method{persp}{mid}(object, xvar, yvar = NULL, ..., xval = NULL, yval = NULL)
+\method{persp}{mid}(x, pair, ..., resolution = c(50L, 50L))
 }
 \arguments{
-\item{object}{a "mid" object, typically the result of \code{midr::interpret()}.}
+\item{x}{a "mid" object, typically the result of \code{midr::interpret()}.}
 
-\item{xvar}{a character string with the name of the variable for the x-axis. Alternatively, a single string in the format \code{xvar:yvar} can be provided, in which case \code{yvar} can be omitted.}
+\item{pair}{a character string or a character vector of length two specifying the variables to be plotted. \code{pair = "x*y"} plots the sum of the main effects and their interaction, \code{pair = "x+y"} plots the sum of the two main effects, and \code{pair = "x:y"} plots only the interaction effect. A character vector of length two (e.g., \code{c("x", "y")}) is treated as \code{"x+y"}.}
 
-\item{yvar}{a character string with the name of the variable for the y-axis.}
+\item{...}{additional arguments passed on to \code{graphics::persp()}.}
 
-\item{...}{additional arguments passed on to \code{graphics:::persp.default()}. Used to customize the plot's appearance, such as view angles (\code{theta}, \code{phi}) or color (\code{col}).}
-
-\item{xval}{a numeric or character vector specifying the sequence of values for the x-axis.}
-
-\item{yval}{a numeric or character vector specifying the sequence of values for the y-axis.}
+\item{resolution}{an integer or vector of two integers specifying the resolution of the evaluation grid for the x and y axes. Defaults to \code{c(50L, 50L)}.}
 }
 \value{
-\code{persp.mid()} invisibly returns the viewing transformation matrix, see \code{\link[graphics]{persp}} for details.
-This function is primarily called for its side effect of creating a plot.
+\code{persp.mid()} invisibly returns the viewing transformation matrix.
 }
 \description{
 Visualizes the combined effect of two variables from a "mid" object using a 3D perspective plot.
 }
 \details{
-This is an S3 method for the \code{persp()} generic that calculates the sum of the main effects of \code{xvar} and \code{yvar} and their interaction effect (\code{xvar:yvar}).
-The resulting sum is plotted as the height on the z-axis.
+This is an S3 method for the \code{persp()} generic that plots a sum of effects for a "mid" object.
+The plotted effects are inferred from the \code{pair} argument.
 }
 \examples{
 mid <- midr::interpret(mpg ~ wt * hp + factor(am), data = mtcars, lambda = .5)
 
-# Create a basic perspective plot
-persp(mid, xvar = "wt", yvar = "hp")
+# Plot the sum of the main effects and their interaction
+persp(mid, pair = "wt*hp", theta = 210, phi = 20)
 
-# Customize the plot by passing arguments to graphics:::persp.default()
-persp(mid, "wt", "hp", theta = 210, phi = 20, col = "lightblue", shade = .5)
-persp(mid, "factor(am):wt", theta = 210, shade = .2)
+# Plot only the interaction effect
+persp(mid, pair = "wt:hp", theta = 210, phi = 20)
+
+# Plot the additive main effects with a higher resolution
+persp(mid, pair = "wt+hp", resolution = 100L, theta = 210, phi = 20)
 }
 \seealso{
-\code{\link[graphics]{persp}}
+\code{\link[graphics]{persp}}, \code{\link[midr]{plot.mid}}
 }
