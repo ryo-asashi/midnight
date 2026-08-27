@@ -1,3 +1,7 @@
+# midnight 0.2.0.901
+
+-   Rewrote `persp.mid()` to make it more flexible.
+
 # midnight 0.2.0.900
 
 -   Updated the getting started article for compatibility with `midr` 0.6.1.

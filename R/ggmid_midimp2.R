@@ -47,10 +47,10 @@ ggmid.midimp <- function(
   pl <- eval(mcall, parent.frame())
   # check dependencies for special types
   if (type == "sinaplot" && !requireNamespace("ggforce", quietly = TRUE)) {
-    stop("Please install 'ggforce' for sina plots")
+    stop("please install 'ggforce' for sina plots")
   }
   if (type == "beeswarm" && !requireNamespace("ggbeeswarm", quietly = TRUE)) {
-    stop("Please install 'ggbeeswarm' for beeswarm plots")
+    stop("please install 'ggbeeswarm' for beeswarm plots")
   }
   # augment importance and order
   if (!all(c("importance", "order") %in% colnames(pl$data))) {

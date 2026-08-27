@@ -4,91 +4,111 @@
 #' Visualizes the combined effect of two variables from a "mid" object using a 3D perspective plot.
 #'
 #' @details
-#' This is an S3 method for the \code{persp()} generic that calculates the sum of the main effects of \code{xvar} and \code{yvar} and their interaction effect (\code{xvar:yvar}).
-#' The resulting sum is plotted as the height on the z-axis.
+#' This is an S3 method for the \code{persp()} generic that plots a sum of effects for a "mid" object.
+#' The plotted effects are inferred from the \code{pair} argument.
 #'
-#' @param object a "mid" object, typically the result of \code{midr::interpret()}.
-#' @param xvar a character string with the name of the variable for the x-axis. Alternatively, a single string in the format \code{xvar:yvar} can be provided, in which case \code{yvar} can be omitted.
-#' @param yvar a character string with the name of the variable for the y-axis.
-#' @param ... additional arguments passed on to \code{graphics:::persp.default()}. Used to customize the plot's appearance, such as view angles (\code{theta}, \code{phi}) or color (\code{col}).
-#' @param xval a numeric or character vector specifying the sequence of values for the x-axis.
-#' @param yval a numeric or character vector specifying the sequence of values for the y-axis.
+#' @param x a "mid" object, typically the result of \code{midr::interpret()}.
+#' @param pair a character string or a character vector of length two specifying the variables to be plotted. \code{pair = "x*y"} plots the sum of the main effects and their interaction, \code{pair = "x+y"} plots the sum of the two main effects, and \code{pair = "x:y"} plots only the interaction effect. A character vector of length two (e.g., \code{c("x", "y")}) is treated as \code{"x+y"}.
+#' @param resolution an integer or vector of two integers specifying the resolution of the evaluation grid for the x and y axes. Defaults to \code{c(50L, 50L)}.
+#' @param ... additional arguments passed on to \code{graphics::persp()}.
 #'
 #' @examples
 #' mid <- midr::interpret(mpg ~ wt * hp + factor(am), data = mtcars, lambda = .5)
 #'
-#' # Create a basic perspective plot
-#' persp(mid, xvar = "wt", yvar = "hp")
+#' # Plot the sum of the main effects and their interaction
+#' persp(mid, pair = "wt * hp", theta = 210, phi = 20)
 #'
-#' # Customize the plot by passing arguments to graphics:::persp.default()
-#' persp(mid, "wt", "hp", theta = 210, phi = 20, col = "lightblue", shade = .5)
-#' persp(mid, "factor(am):wt", theta = 210, shade = .2)
+#' # Plot only the interaction effect
+#' persp(mid, pair = "wt : hp", theta = 210, phi = 20)
+#'
+#' # Plot the additive main effects with a higher resolution
+#' persp(mid, pair = "wt + hp", resolution = 100L, theta = 210)
 #' @returns
-#' \code{persp.mid()} invisibly returns the viewing transformation matrix, see \code{\link[graphics]{persp}} for details.
-#' This function is primarily called for its side effect of creating a plot.
+#' \code{persp.mid()} invisibly returns the viewing transformation matrix.
 #'
-#' @seealso \code{\link[graphics]{persp}}
+#' @seealso \code{\link[graphics]{persp}}, \code{\link{plot.mid}}
 #'
 #' @exportS3Method graphics::persp
 #'
 persp.mid <- function(
-  object, xvar, yvar = NULL, ..., xval = NULL, yval = NULL) {
-  if (grepl(":", xvar) && is.null(yvar)) {
-    tags <- unlist(strsplit(xvar, ":"))
-    xvar <- tags[[1L]]
-    yvar <- tags[[2L]]
-  }
-  if (is.null(yvar))
-    stop("'xvar' and 'yvar' must be specified")
-  if (is.null(xval)) {
-    encoder <- object$encoders$main.effects[[xvar]] %||%
-      object$encoders$interactions[[xvar]]
-    if (encoder$type == "linear" || encoder$type == "constant") {
-      x_range <- range(attr(encoder$frame, "reps"))
-      xval <- seq(x_range[1L], x_range[2L], length.out = 50L)
-    } else if (encoder$type == "factor") {
-      xval <- attr(encoder$frame, "levels")
+    x, pair, ..., resolution = c(50L, 50L)
+  ) {
+  if (length(resolution) == 1L)
+    resolution <- rep(resolution, 2L)
+  if (is.character(pair) && length(pair) == 1L) {
+    if (grepl("\\*", pair)) {
+      op <- "*"
+      tags <- trimws(strsplit(pair, "\\*")[[1L]])
+    } else if (grepl("\\+", pair)) {
+      op <- "+"
+      tags <- trimws(strsplit(pair, "\\+")[[1L]])
+    } else if (grepl(":", pair)) {
+      op <- ":"
+      tags <- trimws(strsplit(pair, ":")[[1L]])
     } else {
-      xval <- NA
+      stop("'pair' string must contain one of the operators: '*', '+', or ':'")
     }
+  } else if (is.character(pair) && length(pair) == 2L) {
+    op <- "+"
+    tags <- trimws(pair)
+  } else {
+    stop("'pair' must be a single character string or a character vector of length two")
   }
-  if (!(xnum <- is.numeric(xval)))
-    xval <- rep(xval, each = 2L)
+  if (length(tags) != 2L) {
+    stop("could not correctly parse exactly two variables from the 'pair' argument")
+  }
+  xvar <- tags[1L]
+  yvar <- tags[2L]
+  terms <- c(
+    if (op != ":") c(xvar, yvar),
+    if (op != "+") c(paste0(xvar, ":", yvar), paste0(yvar, ":", xvar))
+  )
+  terms <- intersect(terms, midr::mid.terms(x))
+  if (length(terms) == 0L) {
+    warning(sprintf("no matching terms found for '%s': the plot will be flat", paste(pair, collapse = "")))
+  }
+  xenc <- x$encoders$main.effects[[xvar]] %||% x$encoders$interactions[[xvar]]
+  if (is.null(xenc)) {
+    stop(sprintf("'%s' can't be found in the object's encoders", xvar))
+  }
+  if (xnum <- xenc$type %in% c("linear", "constant")) {
+    xrng <- range(attr(xenc$frame, "reps"))
+    xval <- seq(xrng[1L], xrng[2L], length.out = resolution[1L])
+  } else if (xenc$type == "factor") {
+    xolv <- xenc$envir$olvs %||% attr(xenc$frame, "levels")
+    xval <- rep(xolv, each = 2L)
+  } else {
+    xval <- NA
+  }
   xlen <- length(xval)
-  if (is.null(yval)) {
-    encoder <- object$encoders$main.effects[[yvar]] %||%
-      object$encoders$interactions[[yvar]]
-    if (encoder$type == "linear" || encoder$type == "constant") {
-      y_range <- range(attr(encoder$frame, "reps"))
-      yval <- seq(y_range[1L], y_range[2L], length.out = 50L)
-    } else if (encoder$type == "factor") {
-      yval <- attr(encoder$frame, "levels")
-    } else {
-      yval <- NA
-    }
+  yenc <- x$encoders$main.effects[[yvar]] %||% x$encoders$interactions[[yvar]]
+  if (is.null(yenc)) {
+    stop(sprintf("'%s' can't be found in the object's encoders", yvar))
   }
-  if (!(ynum <- is.numeric(yval)))
-    yval <- rep(yval, each = 2L)
+  if (ynum <- yenc$type %in% c("linear", "constant")) {
+    yrng <- range(attr(yenc$frame, "reps"))
+    yval <- seq(yrng[1L], yrng[2L], length.out = resolution[2L])
+  } else if (yenc$type == "factor") {
+    yolv <- yenc$envir$olvs %||% attr(yenc$frame, "levels")
+    yval <- rep(yolv, each = 2L)
+  } else {
+    yval <- NA
+  }
   ylen <- length(yval)
-  newdata <- expand.grid(x = xval, y = yval)
+  newdata <- expand.grid(xval, yval)
   names(newdata) <- c(xvar, yvar)
   z <- numeric(length = nrow(newdata))
-  terms <- intersect(
-    c(xvar, yvar, paste0(xvar, ":", yvar), paste0(yvar, ":", xvar)),
-    midr::mid.terms(object)
-  )
-  for (term in terms)
-    z <- z + midr::mid.effect(object, term, x = newdata)
-  z <-  matrix(z, nrow = xlen, ncol = ylen)
+  for (term in terms) {
+    z <- z + midr::mid.effect(object = x, term, x = newdata)
+  }
+  z <- matrix(z, nrow = xlen, ncol = ylen)
   mar <- 0.499
   args <- list(...)
-  args[["x"]] <- if (xnum) xval else
-    rep(seq_len(xlen %/% 2L), each = 2L) + c(-mar, mar)
-  args[["y"]] <- if (ynum) yval else
-    rep(seq_len(ylen %/% 2L), each = 2L) + c(-mar, mar)
+  args[["x"]] <- if (xnum) xval else rep(seq_len(xlen %/% 2L), each = 2L) + c(-mar, mar)
+  args[["y"]] <- if (ynum) yval else rep(seq_len(ylen %/% 2L), each = 2L) + c(-mar, mar)
   args[["z"]] <- z
   args[["xlab"]] <- args[["xlab"]] %||% xvar
   args[["ylab"]] <- args[["ylab"]] %||% yvar
   args[["zlab"]] <- args[["zlab"]] %||% "mid"
-  do.call(graphics::persp, args, envir = rlang::ns_env("graphics"))
+  do.call(graphics::persp, args)
 }
