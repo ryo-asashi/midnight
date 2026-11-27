@@ -17,18 +17,6 @@ mid_reg(
   penalty = NULL,
   terms = NULL
 )
-
-fit_mid_reg(
-  formula,
-  data,
-  weights = NULL,
-  model = NULL,
-  params_main = NULL,
-  params_inter = NULL,
-  penalty = NULL,
-  terms = NULL,
-  ...
-)
 ```
 
 ## Arguments
@@ -72,35 +60,13 @@ fit_mid_reg(
   a character vector or formula of term labels to be included in the
   fitting process.
 
-- formula:
-
-  an object of class `formula`: a symbolic description of the model to
-  be fitted.
-
-- data:
-
-  a data frame containing the variables in the model.
-
-- weights:
-
-  an optional vector of case weights.
-
-- ...:
-
-  other arguments to be passed on to
-  [`midr::interpret()`](https://ryo-asashi.github.io/midr/reference/interpret.html).
-
 ## Value
 
 a "model_spec" object with class "mid_reg".
 
 ## Details
 
-This function is the main specification for the **parsnip** model. The
-underlying fitting is performed by `fit_mid_reg()`, which is a helper
-function that connects `fit()` to the
-[`midr::interpret()`](https://ryo-asashi.github.io/midr/reference/interpret.html)
-function.
+This function is the main specification for the **parsnip** model.
 
 ## See also
 

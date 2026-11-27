@@ -1,6 +1,6 @@
 # Articles
 
-### Introduction to midnight
+### All vignettes
 
 - [Introduction to midnight: Core Modeling and Fast
   Solvers](https://ryo-asashi.github.io/midnight/articles/midnight.md):

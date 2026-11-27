@@ -328,7 +328,6 @@ grid.arrange(
 Integration with the tidymodels ecosystem.
 
 - [`mid_reg()`](https://ryo-asashi.github.io/midnight/reference/mid_reg.md)
-  [`fit_mid_reg()`](https://ryo-asashi.github.io/midnight/reference/mid_reg.md)
   : MID Regression
 
 ## Core Computation Engines
@@ -338,26 +337,17 @@ Underlying high-performance solvers.
 - [`fastLmMatrix()`](https://ryo-asashi.github.io/midnight/reference/fastLmMatrix.md)
   : Fit Multivariate Linear Models
 
-## Visualization & Interpretation
+## Extensions
 
-Advanced plotting methods for model insights.
+Functions to connect mid.
 
-- [`persp(`*`<mid>`*`)`](https://ryo-asashi.github.io/midnight/reference/persp.mid.md)
-  : Perspective Plot of MID Effects
-- [`ggmid(`*`<midimp>`*`)`](https://ryo-asashi.github.io/midnight/reference/ggmid.midimp.md)
-  : Plot MID Importance with ggplot2
-
-## Activation & Control
-
-Functions to toggle the midnight extensions and global options.
-
-- [`nightfall()`](https://ryo-asashi.github.io/midnight/reference/nightfall.md)
-  [`daybreak()`](https://ryo-asashi.github.io/midnight/reference/nightfall.md)
-  : Transition into and out of Midnight
+- [`shapviz(`*`<mid>`*`)`](https://ryo-asashi.github.io/midnight/reference/shapviz.mid.md)
+  [`shapviz(`*`<mids>`*`)`](https://ryo-asashi.github.io/midnight/reference/shapviz.mid.md)
+  : Calculate MID-Derived Shapley Values
 
 # Articles
 
-### Introduction to midnight
+### All vignettes
 
 - [Introduction to midnight: Core Modeling and Fast
   Solvers](https://ryo-asashi.github.io/midnight/articles/midnight.md):
