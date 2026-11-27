@@ -1,4 +1,4 @@
-# R/register_midr_methods.R
+# R/register_methods_midr.R
 
 
 #' @method eval_importance model_fit
@@ -29,7 +29,7 @@ ggmid.model_fit <- function(object, ...) {
 }
 
 
-register_midr_methods <- function() {
+register_methods_midr <- function() {
   if (utils::packageVersion("midr") < "0.7.0") {
     return(invisible(NULL))
   }

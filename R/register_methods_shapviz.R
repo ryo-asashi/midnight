@@ -1,4 +1,4 @@
-# R/register_shapviz_methods.R
+# R/register_methods_shapviz.R
 
 #' Calculate MID-Derived Shapley Values
 #'
@@ -68,7 +68,7 @@ shapviz.mids <- function(object, data = NULL) {
 }
 
 
-register_shapviz_methods <- function() {
+register_methods_shapviz <- function() {
   ns <- asNamespace("shapviz")
   if (exists("shapviz", envir = ns, inherits = FALSE)) {
     registerS3method("shapviz", "mid", shapviz.mid, envir = ns)

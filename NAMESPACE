@@ -2,6 +2,7 @@
 
 S3method(midnight::fastLmMatrix,default)
 S3method(midnight::fastLmMatrix,formula)
+S3method(stats::update,mid_reg)
 export(fastLmMatrix)
 export(fit_mid_reg)
 export(mid_reg)

@@ -3,8 +3,8 @@
 .onLoad <- function(libname, pkgname) {
 
   # midr: register S3methods and solver options
-  if (isNamespaceLoaded("midr")) register_midr_methods()
-  setHook(packageEvent("midr", "onLoad"), function(...) register_midr_methods())
+  if (isNamespaceLoaded("midr")) register_methods_midr()
+  setHook(packageEvent("midr", "onLoad"), function(...) register_methods_midr())
   set_solver_options()
 
   # parsnip: register model spec
@@ -12,8 +12,8 @@
   setHook(packageEvent("parsnip", "onLoad"), function(...) make_mid_reg())
 
   # shapviz: register S3methods
-  if (isNamespaceLoaded("shapviz")) register_shapviz_methods()
-  setHook(packageEvent("shapviz", "onLoad"), function(...) register_shapviz_methods())
+  if (isNamespaceLoaded("shapviz")) register_methods_shapviz()
+  setHook(packageEvent("shapviz", "onLoad"), function(...) register_methods_shapviz())
 
   invisible(NULL)
 }
