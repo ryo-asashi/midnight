@@ -1,3 +1,23 @@
+# midnight 0.3.0
+
+## Breaking changes & removals
+
+* Removed `nightfall()` and `daybreak()`. Eigen-based linear algebra solvers are now automatically registered via `options()` when **midnight** is loaded (preserving any existing user-defined solver options)
+* Removed `persp.mid()`. A redesigned, more user-friendly implementation will be provided directly in **midr** (>= 0.7.0).
+* Removed the `ggmid.midimp` method override and custom color theme registrations to keep **midnight** focused on fast solvers and ecosystem integration.
+* Moved **midr** from `Imports` to `Suggests`, allowing **midnight** to be installed and used independently with minimal dependencies.
+
+## New features
+
+* Added `shapviz.mid()`, an S3 method for `shapviz::shapviz()` that is dynamically registered when **shapviz** is loaded to compute MID-derived Shapley values from fitted `"mid"` objects.
+* Added dynamically registered S3 methods (`eval_importance()`, `eval_breakdown()`, `eval_conditional()`, and `ggmid()`) for **parsnip** `"model_fit"` objects when **midr** (>= 0.7.0) is loaded.
+
+## Minor improvements
+
+* Moved `fit_mid_reg()` to its own internal documentation topic (`@keywords internal`) so that `mid_reg()` is properly indexed as a user-facing function.
+* Replaced `rlang` helper calls inside `fit_mid_reg()` with Base R equivalents.
+
+
 # midnight 0.2.0.901
 
 -   Rewrote `persp.mid()` to make it more flexible.

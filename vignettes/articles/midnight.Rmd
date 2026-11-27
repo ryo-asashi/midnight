@@ -10,7 +10,7 @@ knitr::opts_chunk$set(
   comment = "#>"
 )
 
-pkgs <- c("midr", "colormap", "DT", "ggplot2", "parsnip", "patchwork")
+pkgs <- c("midr", "ggplot2", "parsnip", "patchwork")
 install.packages(pkgs[!pkgs %in% list.files(.libPaths())])
 ```
 
@@ -40,7 +40,7 @@ mid <- mid_reg(
   params_main = 50, # k
   penalty = 5 # lambda
 ) |>
-  fit(Ozone ~ (Wind + Solar.R) ^ 2, na.omit(airquality))
+  fit(Ozone ~ (Wind + Temp) ^ 2, na.omit(airquality))
 
 mid
 ```
@@ -53,26 +53,23 @@ You can compare standard **RcppEigen** implementations with the matrix-based sol
 ```{r}
 # standard RcppEigen solver
 fit1 <- RcppEigen::fastLm(
-  Ozone ~ Wind + Solar.R, na.omit(airquality)
+  Ozone ~ Wind + Temp, na.omit(airquality)
 )
 print(as.matrix(fit1$coefficients))
 fit2 <- RcppEigen::fastLm(
-  Temp ~ Wind + Solar.R, na.omit(airquality)
+  Solar.R ~ Wind + Temp, na.omit(airquality)
 )
-# fastLmMatrix
 print(as.matrix(fit2$coefficients))
+# fastLmMatrix
 fit3 <- fastLmMatrix(
-  cbind(Ozone, Temp) ~ Wind + Solar.R, na.omit(airquality)
+  cbind(Ozone, Solar.R) ~ Wind + Temp, na.omit(airquality)
 )
 print(fit3$coefficients)
 ```
 
-Furthermore, you can globally override the default Least Squares Solvers used in `mid_reg()` (and `interpret()`) to leverage this speed boost across your entire modeling pipeline by using `nightfall()`.
+Furthermore, you can use the Least Squares Solvers used in `mid_reg()` (and `interpret()`) to leverage this speed boost across your entire modeling pipeline by using `nightfall()`.
 
 ```{r}
-# activate midnight package
-nightfall()
-
 mids <- mid_reg(
   params_main = 50, # k
   penalty = 5 # lambda
@@ -84,90 +81,3 @@ mids <- mid_reg(
 
 mids
 ```
-
-## New Visualization Styles
-
-To understand the output of `mid_reg()`, **midnight** provides S3 methods for MID models like `persp.mid()` and `ggmid.midimp()`, which is activated when `nightfall()` is called.
-These methods help translate complex model outputs into interpretable insights.
-
-### Variable Importance
-
-Using `ggmid(type = 'beeswarm')`, as well as `'violinplot'` or `'sinaplot'`, you can effortlessly plot feature importance distributions to understand the impact of individual variables and their interactions.
-
-```{r midimp}
-imp <- mid.importance(mid$fit, data = airquality)
-p1 <- ggmid(imp, type = "beeswarm", theme = "Hokusai3") +
-  theme(legend.position = "bottom")
-p2 <- ggmid(imp, type = "violin", theme = "moon") +
-  theme(legend.position = "bottom")
-p1 + p2
-```
-
-### Joint Effect Surface
-
-The S3 method of `persp()` for "mid" creates surface plots, making it easy to examine the joint effect of two predictors.
-
-```{r persp}
-par.midr(mar = c(0, 0, 0, 0))
-persp(mid$fit, "Wind:Solar.R", theta = 45, phi = 30)
-```
-
-## Additional Color Themes
-
-To ensure the visualizations are both accurate and aesthetically pleasing, **midnight** adds a wide array of color palettes from **colormap**, *DALEX* and **MetBrewer** as well as three original themes.
-
-```{r color.theme.info, echo = FALSE}
-.df <- color.theme.info()
-.df <- .df[.df$source %in% c("midnight", "DALEX", "colormap", "MetBrewer"), ]
-DT::datatable(
-  .df,
-  class = 'cell-border stripe hover',
-  rownames = FALSE,
-  options = list(
-    pageLength = 10,
-    lengthMenu = c(10, 20, 50, 100),
-    dom = 'Btip'
-  )
-)
-```
-
-### Qualitative Themes
-
-```{r qualitative, echo = FALSE, fig.height=2.2, fig.width=6}
-par.midr(mfrow = c(2, 2))
-df <- .df[.df$type == "qualitative", ]
-for (i in seq_len(nrow(df))) {
-  ct <- color.theme(df[i, 1L], source = df[i, 2L])
-  text <- sprintf("%s/%s", df[i, 2L], df[i, 1L])
-  plot(ct, text = text)
-}
-```
-
-### Sequential Themes
-
-```{r sequential, echo = FALSE, fig.height=2.2, fig.width=6}
-par.midr(mfrow = c(2, 2))
-df <- .df[.df$type == "sequential", ]
-for (i in seq_len(nrow(df))) {
-  ct <- color.theme(df[i, 1L], source = df[i, 2L])
-  text <- sprintf("%s/%s", df[i, 2L], df[i, 1L])
-  plot(ct, text = text)
-}
-```
-
-### Diverging Themes
-
-```{r diverging, echo = FALSE, fig.height=2.2, fig.width=6}
-par.midr(mfrow = c(2, 2))
-df <- .df[.df$type == "diverging", ]
-for (i in seq_len(nrow(df))) {
-  ct <- color.theme(df[i, 1L], source = df[i, 2L])
-  text <- sprintf("%s/%s", df[i, 2L], df[i, 1L])
-  plot(ct, text = text)
-}
-```
-
-## Summary
-
-The **midnight** package combines the computational speed of `fastLmMatrix()` with the modern API of **tidymodels** via `mid_reg()`.
-When paired with its powerful visualization and color theme systems, it provides a comprehensive toolkit for building, scaling, and interpreting sophisticated models.

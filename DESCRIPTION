@@ -1,7 +1,7 @@
 Package: midnight
 Type: Package
 Title: A 'tidymodels' Engine and Other Extensions for the 'midr' Package
-Version: 0.2.0.901
+Version: 0.3.0
 Authors@R: c(
     person("Ryoichi", "Asashiba",
            email = "ryoichi.asashiba@gmail.com",
@@ -13,9 +13,9 @@ Description:
 License: MIT + file LICENSE
 Encoding: UTF-8
 Imports:
-  graphics, midr (>= 0.6.0), rlang, Rcpp, stats, utils
+  Rcpp, stats, utils
 Suggests:
-  colormap, DALEX, ggbeeswarm, ggforce, ggplot2, MetBrewer, parsnip
+  midr (>= 0.6.0), parsnip, rlang, shapviz
 RoxygenNote: 7.3.2
 URL: https://github.com/ryo-asashi/midnight, https://ryo-asashi.github.io/midnight/
 BugReports: https://github.com/ryo-asashi/midnight/issues

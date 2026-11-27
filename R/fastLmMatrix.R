@@ -1,3 +1,5 @@
+# R/fastLmMatrix.R
+
 #' Fit Multivariate Linear Models
 #'
 #' @description
