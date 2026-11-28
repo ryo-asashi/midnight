@@ -33,10 +33,9 @@ This is a basic example which shows you how to solve a common problem:
 library(tidymodels)
 library(midr)
 library(midnight)
-library(gridExtra)
+library(patchwork)
 library(ISLR2)
-
-nightfall() # activate midnight
+midr_options(diverging = "kasane", qualitative = "ukiyoe")
 ```
 
 ``` r
@@ -88,20 +87,26 @@ augment(mid_1, new_data = valid) %>%
 ```
 
 ``` r
-imp_1 <- mid.importance(mid_1$fit, data = train)
-grid.arrange(nrow = 2,
+imp_1 <- eval_importance(mid_1, data = train)
+wrap_plots(nrow = 2,
  ggmid(imp_1),
- ggmid(mid_1$fit, "hr"),
- ggmid(mid_1$fit, "temp"),
- ggmid(mid_1$fit, "mnth")
+ ggmid(mid_1, "hr"),
+ ggmid(mid_1, "temp"),
+ ggmid(mid_1, "mnth")
 )
 ```
 
 <img src="man/figures/README-ggmid_1d_fit-1.png" width="100%" />
 
 ``` r
-par.midr(mar = c(1, 1, 0, 0))
-persp(mid_1$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
+par_monograph(mar = c(1, 1, 0, 0))
+persp(
+  extract_fit_engine(mid_1),
+  terms = "temp + hr",
+  theme = "kasane",
+  theta = 50,
+  phi = 20
+)
 ```
 
 <img src="man/figures/README-persp_mid_1-1.png" width="100%" />
@@ -160,21 +165,26 @@ augment(mid_2, new_data = valid) %>%
 ```
 
 ``` r
-imp_2 <- mid.importance(mid_2$fit, data = train)
-grid.arrange(nrow = 2,
+imp_2 <- eval_importance(mid_2, data = train, by = "variable")
+wrap_plots(nrow = 2,
  ggmid(imp_2, max.nterms = 15),
- ggmid(mid_2$fit, "hr"),
- ggmid(mid_2$fit, "temp"),
- ggmid(mid_2$fit, "hr:workingday", type = "data",
-       data = valid, main.effects = TRUE)
+ ggmid(mid_2, "hr"),
+ ggmid(mid_2, "temp"),
+ ggmid(mid_2, "hr*workingday")
 )
 ```
 
 <img src="man/figures/README-ggmid_2d_fit-1.png" width="100%" />
 
 ``` r
-par.midr(mar = c(1, 1, 0, 0))
-persp(mid_2$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
+par_monograph(mar = c(1, 1, 0, 0))
+persp(
+  extract_fit_engine(mid_2),
+  terms = "temp*hr",
+  theme = "kasane",
+  theta = 50,
+  phi = 20
+)
 ```
 
 <img src="man/figures/README-persp_mid_2-1.png" width="100%" />
@@ -213,20 +223,22 @@ mid_spec_3
 #> Computational engine: midr
 # define a cross validation method
 set.seed(42)
+ctrl <- control_bayes(verbose = TRUE)
 cv <- vfold_cv(train, v = 2)
 # execute the parameter tuning
 tune_res <- mid_spec_3 %>%
   tune_bayes(
     bikers ~ ., # pass original data on to interpret()
     resamples = cv,
-    iter = 50
+    iter = 50,
+    control = ctrl
   )
 tune_best <- select_best(tune_res, metric = "rmse")
 tune_best
 #> # A tibble: 1 × 4
 #>   penalty params_main params_inter .config
 #>     <dbl>       <int>        <int> <chr>  
-#> 1   0.668          70            5 Iter23
+#> 1   0.475          87            5 iter43
 ```
 
 ``` r
@@ -256,7 +268,7 @@ mid_tune
 #> 
 #> Call:
 #> interpret(formula = bikers ~ .^2, data = data, model = NULL,
-#>  weights = NULL, k = 70L, k2 = 5L, lambda = 0.668346758138943,
+#>  weights = NULL, k = 87L, k2 = 5L, lambda = 0.475025541821051,
 #>  terms = terms)
 #> 
 #> Intercept: 146.06
@@ -267,32 +279,37 @@ mid_tune
 #> Interactions:
 #> 21 interaction terms
 #> 
-#> Uninterpreted Variation Ratio: 0.080807
+#> Uninterpreted Variation Ratio: 0.079538
 # evaluate the model
 augment(mid_tune, new_data = valid) %>%
   rmse(truth = bikers, estimate = .pred)
 #> # A tibble: 1 × 3
 #>   .metric .estimator .estimate
 #>   <chr>   <chr>          <dbl>
-#> 1 rmse    standard        43.0
+#> 1 rmse    standard        42.9
 ```
 
 ``` r
-imp_tune <- mid.importance(mid_tune$fit, data = train)
-grid.arrange(nrow = 2,
+imp_tune <- eval_importance(mid_tune, data = train)
+wrap_plots(nrow = 2,
  ggmid(imp_tune, max.nterms = 15),
- ggmid(mid_tune$fit, "hr"),
- ggmid(mid_tune$fit, "temp"),
- ggmid(mid_tune$fit, "hr:workingday", type = "data",
-       data = valid, main.effects = TRUE)
+ ggmid(mid_tune, "hr"),
+ ggmid(mid_tune, "temp"),
+ ggmid(mid_tune, "hr*workingday")
 )
 ```
 
 <img src="man/figures/README-ggmid_tune_fit-1.png" width="100%" />
 
 ``` r
-par.midr(mar = c(1, 1, 0, 0))
-persp(mid_tune$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
+par_monograph(mar = c(1, 1, 0, 0))
+persp(
+  extract_fit_engine(mid_tune),
+  terms = "temp*hr",
+  theme = "kasane",
+  theta = 50,
+  phi = 20
+)
 ```
 
 <img src="man/figures/README-persp_tuned_mid-1.png" width="100%" />
@@ -302,11 +319,11 @@ persp(mid_tune$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
 ``` r
 # construct a midlist object
 mids <- midlist(
-  "1d" = mid_1$fit,
-  "2d" = mid_2$fit,
-  "tuned" = mid_tune$fit
+  "1d" = extract_fit_engine(mid_1),
+  "2d" = extract_fit_engine(mid_2),
+  "tuned" = extract_fit_engine(mid_tune)
 )
-grid.arrange(
+wrap_plots(nrow = 2,
   ggmid(mids, "hr"),
   ggmid(mids, "temp", linewidth = 3/4)
 )

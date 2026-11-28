@@ -1,4 +1,5 @@
-# Generated from R/modelterms.R -- do not edit by hand
+# Generated from modelterms package -- do not edit by hand
+# Source: https://github.com/ryo-asashi/modelterms
 
 # R/modelterms.R
 

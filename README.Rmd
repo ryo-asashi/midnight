@@ -37,14 +37,13 @@ pak::pak("ryo-asashi/midnight")
 
 This is a basic example which shows you how to solve a common problem:
 
-```{r packages, message=FALSE}
+```{r packages, message=FALSE, warning=FALSE}
 library(tidymodels)
 library(midr)
 library(midnight)
-library(gridExtra)
+library(patchwork)
 library(ISLR2)
-
-nightfall() # activate midnight
+midr_options(diverging = "kasane", qualitative = "ukiyoe")
 ```
 
 ```{r data}
@@ -76,18 +75,24 @@ augment(mid_1, new_data = valid) %>%
 ```
 
 ```{r ggmid_1d_fit}
-imp_1 <- mid.importance(mid_1$fit, data = train)
-grid.arrange(nrow = 2,
+imp_1 <- eval_importance(mid_1, data = train)
+wrap_plots(nrow = 2,
  ggmid(imp_1),
- ggmid(mid_1$fit, "hr"),
- ggmid(mid_1$fit, "temp"),
- ggmid(mid_1$fit, "mnth")
+ ggmid(mid_1, "hr"),
+ ggmid(mid_1, "temp"),
+ ggmid(mid_1, "mnth")
 )
 ```
 
 ```{r persp_mid_1}
-par.midr(mar = c(1, 1, 0, 0))
-persp(mid_1$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
+par_monograph(mar = c(1, 1, 0, 0))
+persp(
+  extract_fit_engine(mid_1),
+  terms = "temp + hr",
+  theme = "kasane",
+  theta = 50,
+  phi = 20
+)
 ```
 
 ### Second-Order MID Model
@@ -113,19 +118,24 @@ augment(mid_2, new_data = valid) %>%
 ```
 
 ```{r ggmid_2d_fit}
-imp_2 <- mid.importance(mid_2$fit, data = train)
-grid.arrange(nrow = 2,
+imp_2 <- eval_importance(mid_2, data = train, by = "variable")
+wrap_plots(nrow = 2,
  ggmid(imp_2, max.nterms = 15),
- ggmid(mid_2$fit, "hr"),
- ggmid(mid_2$fit, "temp"),
- ggmid(mid_2$fit, "hr:workingday", type = "data",
-       data = valid, main.effects = TRUE)
+ ggmid(mid_2, "hr"),
+ ggmid(mid_2, "temp"),
+ ggmid(mid_2, "hr*workingday")
 )
 ```
 
 ```{r persp_mid_2}
-par.midr(mar = c(1, 1, 0, 0))
-persp(mid_2$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
+par_monograph(mar = c(1, 1, 0, 0))
+persp(
+  extract_fit_engine(mid_2),
+  terms = "temp*hr",
+  theme = "kasane",
+  theta = 50,
+  phi = 20
+)
 ```
 
 ## Tune MID Surrogate Models using 'tune'
@@ -148,13 +158,15 @@ mid_spec_3 <- mid_reg(
 mid_spec_3
 # define a cross validation method
 set.seed(42)
+ctrl <- control_bayes(verbose = TRUE)
 cv <- vfold_cv(train, v = 2)
 # execute the parameter tuning
 tune_res <- mid_spec_3 %>%
   tune_bayes(
     bikers ~ ., # pass original data on to interpret()
     resamples = cv,
-    iter = 50
+    iter = 50,
+    control = ctrl
   )
 tune_best <- select_best(tune_res, metric = "rmse")
 tune_best
@@ -179,19 +191,24 @@ augment(mid_tune, new_data = valid) %>%
 ```
 
 ```{r ggmid_tune_fit}
-imp_tune <- mid.importance(mid_tune$fit, data = train)
-grid.arrange(nrow = 2,
+imp_tune <- eval_importance(mid_tune, data = train)
+wrap_plots(nrow = 2,
  ggmid(imp_tune, max.nterms = 15),
- ggmid(mid_tune$fit, "hr"),
- ggmid(mid_tune$fit, "temp"),
- ggmid(mid_tune$fit, "hr:workingday", type = "data",
-       data = valid, main.effects = TRUE)
+ ggmid(mid_tune, "hr"),
+ ggmid(mid_tune, "temp"),
+ ggmid(mid_tune, "hr*workingday")
 )
 ```
 
 ```{r persp_tuned_mid}
-par.midr(mar = c(1, 1, 0, 0))
-persp(mid_tune$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
+par_monograph(mar = c(1, 1, 0, 0))
+persp(
+  extract_fit_engine(mid_tune),
+  terms = "temp*hr",
+  theme = "kasane",
+  theta = 50,
+  phi = 20
+)
 ```
 
 ## Compare MID Models
@@ -199,11 +216,11 @@ persp(mid_tune$fit, "temp:hr", theta = 50, phi = 20, shade = .5)
 ```{r}
 # construct a midlist object
 mids <- midlist(
-  "1d" = mid_1$fit,
-  "2d" = mid_2$fit,
-  "tuned" = mid_tune$fit
+  "1d" = extract_fit_engine(mid_1),
+  "2d" = extract_fit_engine(mid_2),
+  "tuned" = extract_fit_engine(mid_tune)
 )
-grid.arrange(
+wrap_plots(nrow = 2,
   ggmid(mids, "hr"),
   ggmid(mids, "temp", linewidth = 3/4)
 )
