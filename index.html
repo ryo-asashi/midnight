@@ -98,10 +98,9 @@ img {
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tidymodels.tidymodels.org" class="external-link">tidymodels</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ryo-asashi/midr" class="external-link">midr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/ryo-asashi/midnight" class="external-link">midnight</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">gridExtra</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.statlearning.com" class="external-link">ISLR2</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">nightfall</span><span class="op">(</span><span class="op">)</span> <span class="co"># activate midnight</span></span></code></pre></div>
+<span><span class="fu">midr_options</span><span class="op">(</span>diverging <span class="op">=</span> <span class="st">"kasane"</span>, qualitative <span class="op">=</span> <span class="st">"ukiyoe"</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># split dataset into training / validating subsets</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
@@ -148,17 +147,23 @@ img {
 <span><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;          &lt;dbl&gt;</span></span>
 <span><span class="co">#&gt; 1 rmse    standard        72.9</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">imp_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/mid.importance.html" class="external-link">mid.importance</a></span><span class="op">(</span><span class="va">mid_1</span><span class="op">$</span><span class="va">fit</span>, data <span class="op">=</span> <span class="va">train</span><span class="op">)</span></span>
-<span><span class="fu">grid.arrange</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span>,</span>
+<code class="sourceCode R"><span><span class="va">imp_1</span> <span class="op">&lt;-</span> <span class="fu">eval_importance</span><span class="op">(</span><span class="va">mid_1</span>, data <span class="op">=</span> <span class="va">train</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span>,</span>
 <span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">imp_1</span><span class="op">)</span>,</span>
-<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_1</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
-<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_1</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"temp"</span><span class="op">)</span>,</span>
-<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_1</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"mnth"</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_1</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
+<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_1</span>, <span class="st">"temp"</span><span class="op">)</span>,</span>
+<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_1</span>, <span class="st">"mnth"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-ggmid_1d_fit-1.png" width="100%"></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/theme_midr.html" class="external-link">par.midr</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html" class="external-link">persp</a></span><span class="op">(</span><span class="va">mid_1</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"temp:hr"</span>, theta <span class="op">=</span> <span class="fl">50</span>, phi <span class="op">=</span> <span class="fl">20</span>, shade <span class="op">=</span> <span class="fl">.5</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">par_monograph</span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html" class="external-link">persp</a></span><span class="op">(</span></span>
+<span>  <span class="fu">extract_fit_engine</span><span class="op">(</span><span class="va">mid_1</span><span class="op">)</span>,</span>
+<span>  terms <span class="op">=</span> <span class="st">"temp + hr"</span>,</span>
+<span>  theme <span class="op">=</span> <span class="st">"kasane"</span>,</span>
+<span>  theta <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>  phi <span class="op">=</span> <span class="fl">20</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-persp_mid_1-1.png" width="100%"></p>
 </div>
 <div class="section level3">
@@ -214,18 +219,23 @@ img {
 <span><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;          &lt;dbl&gt;</span></span>
 <span><span class="co">#&gt; 1 rmse    standard        44.3</span></span></code></pre></div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">imp_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/mid.importance.html" class="external-link">mid.importance</a></span><span class="op">(</span><span class="va">mid_2</span><span class="op">$</span><span class="va">fit</span>, data <span class="op">=</span> <span class="va">train</span><span class="op">)</span></span>
-<span><span class="fu">grid.arrange</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span>,</span>
+<code class="sourceCode R"><span><span class="va">imp_2</span> <span class="op">&lt;-</span> <span class="fu">eval_importance</span><span class="op">(</span><span class="va">mid_2</span>, data <span class="op">=</span> <span class="va">train</span>, by <span class="op">=</span> <span class="st">"variable"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span>,</span>
 <span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">imp_2</span>, max.nterms <span class="op">=</span> <span class="fl">15</span><span class="op">)</span>,</span>
-<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_2</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
-<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_2</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"temp"</span><span class="op">)</span>,</span>
-<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_2</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"hr:workingday"</span>, type <span class="op">=</span> <span class="st">"data"</span>,</span>
-<span>       data <span class="op">=</span> <span class="va">valid</span>, main.effects <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_2</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
+<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_2</span>, <span class="st">"temp"</span><span class="op">)</span>,</span>
+<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_2</span>, <span class="st">"hr*workingday"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-ggmid_2d_fit-1.png" width="100%"></p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/theme_midr.html" class="external-link">par.midr</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html" class="external-link">persp</a></span><span class="op">(</span><span class="va">mid_2</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"temp:hr"</span>, theta <span class="op">=</span> <span class="fl">50</span>, phi <span class="op">=</span> <span class="fl">20</span>, shade <span class="op">=</span> <span class="fl">.5</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">par_monograph</span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html" class="external-link">persp</a></span><span class="op">(</span></span>
+<span>  <span class="fu">extract_fit_engine</span><span class="op">(</span><span class="va">mid_2</span><span class="op">)</span>,</span>
+<span>  terms <span class="op">=</span> <span class="st">"temp*hr"</span>,</span>
+<span>  theme <span class="op">=</span> <span class="st">"kasane"</span>,</span>
+<span>  theta <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>  phi <span class="op">=</span> <span class="fl">20</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-persp_mid_2-1.png" width="100%"></p>
 </div>
 </div>
@@ -264,20 +274,22 @@ img {
 <span><span class="co">#&gt; Computational engine: midr</span></span>
 <span><span class="co"># define a cross validation method</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
+<span><span class="va">ctrl</span> <span class="op">&lt;-</span> <span class="fu">control_bayes</span><span class="op">(</span>verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu">vfold_cv</span><span class="op">(</span><span class="va">train</span>, v <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co"># execute the parameter tuning</span></span>
 <span><span class="va">tune_res</span> <span class="op">&lt;-</span> <span class="va">mid_spec_3</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu">tune_bayes</span><span class="op">(</span></span>
 <span>    <span class="va">bikers</span> <span class="op">~</span> <span class="va">.</span>, <span class="co"># pass original data on to interpret()</span></span>
 <span>    resamples <span class="op">=</span> <span class="va">cv</span>,</span>
-<span>    iter <span class="op">=</span> <span class="fl">50</span></span>
+<span>    iter <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>    control <span class="op">=</span> <span class="va">ctrl</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="va">tune_best</span> <span class="op">&lt;-</span> <span class="fu">select_best</span><span class="op">(</span><span class="va">tune_res</span>, metric <span class="op">=</span> <span class="st">"rmse"</span><span class="op">)</span></span>
 <span><span class="va">tune_best</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 4</span></span>
 <span><span class="co">#&gt;   penalty params_main params_inter .config</span></span>
 <span><span class="co">#&gt;     &lt;dbl&gt;       &lt;int&gt;        &lt;int&gt; &lt;chr&gt;  </span></span>
-<span><span class="co">#&gt; 1   0.668          70            5 Iter23</span></span></code></pre></div>
+<span><span class="co">#&gt; 1   0.475          87            5 iter43</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># create a second-order mid surrogate model via "custom formula"</span></span>
 <span><span class="va">mid_spec_4</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/mid_reg.html">mid_reg</a></span><span class="op">(</span></span>
@@ -305,7 +317,7 @@ img {
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Call:</span></span>
 <span><span class="co">#&gt; interpret(formula = bikers ~ .^2, data = data, model = NULL,</span></span>
-<span><span class="co">#&gt;  weights = NULL, k = 70L, k2 = 5L, lambda = 0.668346758138943,</span></span>
+<span><span class="co">#&gt;  weights = NULL, k = 87L, k2 = 5L, lambda = 0.475025541821051,</span></span>
 <span><span class="co">#&gt;  terms = terms)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Intercept: 146.06</span></span>
@@ -316,27 +328,32 @@ img {
 <span><span class="co">#&gt; Interactions:</span></span>
 <span><span class="co">#&gt; 21 interaction terms</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Uninterpreted Variation Ratio: 0.080807</span></span>
+<span><span class="co">#&gt; Uninterpreted Variation Ratio: 0.079538</span></span>
 <span><span class="co"># evaluate the model</span></span>
 <span><span class="fu">augment</span><span class="op">(</span><span class="va">mid_tune</span>, new_data <span class="op">=</span> <span class="va">valid</span><span class="op">)</span> <span class="op">%&gt;%</span></span>
 <span>  <span class="fu">rmse</span><span class="op">(</span>truth <span class="op">=</span> <span class="va">bikers</span>, estimate <span class="op">=</span> <span class="va">.pred</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 3</span></span>
 <span><span class="co">#&gt;   .metric .estimator .estimate</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;          &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 rmse    standard        43.0</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 rmse    standard        42.9</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">imp_tune</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/mid.importance.html" class="external-link">mid.importance</a></span><span class="op">(</span><span class="va">mid_tune</span><span class="op">$</span><span class="va">fit</span>, data <span class="op">=</span> <span class="va">train</span><span class="op">)</span></span>
-<span><span class="fu">grid.arrange</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span>,</span>
+<code class="sourceCode R"><span><span class="va">imp_tune</span> <span class="op">&lt;-</span> <span class="fu">eval_importance</span><span class="op">(</span><span class="va">mid_tune</span>, data <span class="op">=</span> <span class="va">train</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span>,</span>
 <span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">imp_tune</span>, max.nterms <span class="op">=</span> <span class="fl">15</span><span class="op">)</span>,</span>
-<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_tune</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
-<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_tune</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"temp"</span><span class="op">)</span>,</span>
-<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_tune</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"hr:workingday"</span>, type <span class="op">=</span> <span class="st">"data"</span>,</span>
-<span>       data <span class="op">=</span> <span class="va">valid</span>, main.effects <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_tune</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
+<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_tune</span>, <span class="st">"temp"</span><span class="op">)</span>,</span>
+<span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mid_tune</span>, <span class="st">"hr*workingday"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-ggmid_tune_fit-1.png" width="100%"></p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/theme_midr.html" class="external-link">par.midr</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html" class="external-link">persp</a></span><span class="op">(</span><span class="va">mid_tune</span><span class="op">$</span><span class="va">fit</span>, <span class="st">"temp:hr"</span>, theta <span class="op">=</span> <span class="fl">50</span>, phi <span class="op">=</span> <span class="fl">20</span>, shade <span class="op">=</span> <span class="fl">.5</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">par_monograph</span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/persp.html" class="external-link">persp</a></span><span class="op">(</span></span>
+<span>  <span class="fu">extract_fit_engine</span><span class="op">(</span><span class="va">mid_tune</span><span class="op">)</span>,</span>
+<span>  terms <span class="op">=</span> <span class="st">"temp*hr"</span>,</span>
+<span>  theme <span class="op">=</span> <span class="st">"kasane"</span>,</span>
+<span>  theta <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>  phi <span class="op">=</span> <span class="fl">20</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-persp_tuned_mid-1.png" width="100%"></p>
 </div>
 <div class="section level2">
@@ -345,11 +362,11 @@ img {
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># construct a midlist object</span></span>
 <span><span class="va">mids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/midlist.html" class="external-link">midlist</a></span><span class="op">(</span></span>
-<span>  <span class="st">"1d"</span> <span class="op">=</span> <span class="va">mid_1</span><span class="op">$</span><span class="va">fit</span>,</span>
-<span>  <span class="st">"2d"</span> <span class="op">=</span> <span class="va">mid_2</span><span class="op">$</span><span class="va">fit</span>,</span>
-<span>  <span class="st">"tuned"</span> <span class="op">=</span> <span class="va">mid_tune</span><span class="op">$</span><span class="va">fit</span></span>
+<span>  <span class="st">"1d"</span> <span class="op">=</span> <span class="fu">extract_fit_engine</span><span class="op">(</span><span class="va">mid_1</span><span class="op">)</span>,</span>
+<span>  <span class="st">"2d"</span> <span class="op">=</span> <span class="fu">extract_fit_engine</span><span class="op">(</span><span class="va">mid_2</span><span class="op">)</span>,</span>
+<span>  <span class="st">"tuned"</span> <span class="op">=</span> <span class="fu">extract_fit_engine</span><span class="op">(</span><span class="va">mid_tune</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">grid.arrange</span><span class="op">(</span></span>
+<span><span class="fu"><a href="https://patchwork.data-imaginist.com/reference/wrap_plots.html" class="external-link">wrap_plots</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mids</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://ryo-asashi.github.io/midr/reference/ggmid.html" class="external-link">ggmid</a></span><span class="op">(</span><span class="va">mids</span>, <span class="st">"temp"</span>, linewidth <span class="op">=</span> <span class="fl">3</span><span class="op">/</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
