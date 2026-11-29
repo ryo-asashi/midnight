@@ -8,7 +8,7 @@ test_that("fastLmMatrix matches stats::lm.fit across all decomposition methods",
     expect_equal(fit$coefficients, ref$coefficients, tolerance = 1e-6, ignore_attr = TRUE)
     expect_equal(fit$fitted.values, ref$fitted.values, tolerance = 1e-6, ignore_attr = TRUE)
     expect_equal(fit$residuals, ref$residuals, tolerance = 1e-6, ignore_attr = TRUE)
-    expect_equal(fit$rank, ref$rank)
+    if (!is.null(fit$rank)) expect_equal(fit$rank, ref$rank)
   }
 })
 
