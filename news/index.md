@@ -2,6 +2,8 @@
 
 ## midnight 0.3.0
 
+CRAN release: 2026-11-29
+
 ### Breaking changes & removals
 
 - Removed `nightfall()` and `daybreak()`. Eigen-based linear algebra

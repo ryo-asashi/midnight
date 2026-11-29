@@ -69,26 +69,24 @@ solvers provided by **midnight**.
 
 # standard RcppEigen solver
 fit1 <- RcppEigen::fastLm(
-  Ozone ~ Wind + Temp, na.omit(airquality)
+  Ozone ~ Wind + Temp,
+  data = na.omit(airquality)
 )
-print(as.matrix(fit1$coefficients))
-#>                   [,1]
-#> (Intercept) -67.321953
-#> Wind         -3.294839
-#> Temp          1.827554
 fit2 <- RcppEigen::fastLm(
-  Solar.R ~ Wind + Temp, na.omit(airquality)
+  Solar.R ~ Wind + Temp,
+  data = na.omit(airquality)
 )
-print(as.matrix(fit2$coefficients))
-#>                    [,1]
-#> (Intercept) -49.8135134
-#> Wind          0.6478038
-#> Temp          2.9331301
+cbind(coef(fit1), coef(fit2))
+#>                   [,1]        [,2]
+#> (Intercept) -67.321953 -49.8135134
+#> Wind         -3.294839   0.6478038
+#> Temp          1.827554   2.9331301
 # fastLmMatrix
 fit3 <- fastLmMatrix(
-  cbind(Ozone, Solar.R) ~ Wind + Temp, na.omit(airquality)
+  cbind(Ozone, Solar.R) ~ Wind + Temp,
+  data = na.omit(airquality)
 )
-print(fit3$coefficients)
+fit3 |> coef()
 #>                  Ozone     Solar.R
 #> (Intercept) -67.321953 -49.8135134
 #> Wind         -3.294839   0.6478038
@@ -109,7 +107,7 @@ mids <- mid_reg(
   penalty = 5 # lambda
 ) |> set_engine(
   "midr",
-  method = "qr" # one of "qr", "unpivoted.qr", "ldlt", "llt", or "svd"  
+  method = "qr"
 ) |>
   fit(cbind(Ozone, Temp) ~ (Wind + Solar.R) ^ 2, airquality)
 #> custom solver 'qr' is used
