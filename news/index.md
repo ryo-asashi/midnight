@@ -21,7 +21,7 @@
 - Added
   [`shapviz.mid()`](https://ryo-asashi.github.io/midnight/reference/shapviz.mid.md),
   an S3 method for
-  [`shapviz::shapviz()`](https://modeloriented.github.io/shapviz/reference/shapviz.html)
+  [`shapviz::shapviz()`](https://rdrr.io/pkg/shapviz/man/shapviz.html)
   that is dynamically registered when **shapviz** is loaded to compute
   MID-derived Shapley values from fitted `"mid"` objects.
 - Added dynamically registered S3 methods (`eval_importance()`,

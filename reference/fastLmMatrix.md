@@ -86,3 +86,30 @@ with different trade-offs between speed and numerical stability.
 
 [`lm.fit`](https://rdrr.io/r/stats/lmfit.html),
 [`fastLm`](https://rdrr.io/pkg/RcppEigen/man/fastLm.html)
+
+## Examples
+
+``` r
+# Matrix interface with a multivariate response matrix Y
+data(iris, package = "datasets")
+X <- model.matrix(~ Petal.Length + Petal.Width, data = iris)
+Y <- as.matrix(iris[, c("Sepal.Length", "Sepal.Width")])
+fit <- fastLmMatrix(X, Y)
+coef(fit)
+#>              Sepal.Length Sepal.Width
+#> (Intercept)     4.1905824   3.5870492
+#> Petal.Length    0.5417772  -0.2571378
+#> Petal.Width    -0.3195506   0.3640421
+
+# Formula interface using SVD (method = 4L)
+fit_svd <- fastLmMatrix(
+  cbind(Sepal.Length, Sepal.Width) ~ Petal.Length + Petal.Width,
+  data = iris,
+  method = 4L
+)
+coef(fit_svd)
+#>              Sepal.Length Sepal.Width
+#> (Intercept)     4.1905824   3.5870492
+#> Petal.Length    0.5417772  -0.2571378
+#> Petal.Width    -0.3195506   0.3640421
+```
