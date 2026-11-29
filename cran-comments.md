@@ -1,6 +1,7 @@
 ## Submission Type
 
 This is an update of **midnight** (version 0.3.0). It streamlines package dependencies and updates internal compatibility ahead of the upcoming **midr** release.
+Added @examples and tests to resolve the pretest warning: No examples, no tests, no vignettes.
 
 ## Test Environments
 
