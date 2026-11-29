@@ -1,32 +1,24 @@
-## Resubmission
-
-This is a resubmission.
-In this version, I have fully addressed the issues raised by Konstanze Lauseker in the previous review:
-
-* Removed the single quotes around "Moonlight Seminar 2025" in the documentation. Single quotes are now strictly used only for software and package names.
-* Resolved the "Examples for unexported functions" issue by completely removing the `mixup` function from the package, and removing the `@examples` sections from the unexported S3 methods (`fastLmMatrix.default` and `ggmid.midimp`).
-
 ## Submission Type
 
-This is a new release of **midnight 0.2.0**.
+This is an update of **midnight** (version 0.3.0). It streamlines package dependencies and updates internal compatibility ahead of the upcoming **midr** release.
 
 ## Test Environments
 
 I have tested this package on:
 
--   windows-latest (release), via GitHub Actions
--   macOS-latest (release), via GitHub Actions
--   ubuntu-latest (devel), via GitHub Actions
--   ubuntu-latest (release), via GitHub Actions
--   ubuntu-latest (oldrel-1), via GitHub Actions
-
-------------------------------------------------------------------------
+- win-builder (devel)
+- win-builder (release)
+- GitHub Actions (windows-latest)
+- GitHub Actions (macOS-latest)
+- GitHub Actions (ubuntu-latest [devel, release, oldrel-1])
 
 ## R CMD check results
 
-0 errors \| 0 warnings \| 1 note
+0 errors \| 0 warnings \| 0 notes
 
--   This is a new release.
+## Reverse dependencies
+
+There are currently no reverse dependencies for this package.
 
 ------------------------------------------------------------------------
 
