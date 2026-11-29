@@ -12,6 +12,21 @@
 #' @param x a model matrix \eqn{X}.
 #' @param ... optional parameters passed to methods.
 #'
+#' @examples
+#' # Matrix interface with a multivariate response matrix Y
+#' data(iris, package = "datasets")
+#' X <- model.matrix(~ Petal.Length + Petal.Width, data = iris)
+#' Y <- as.matrix(iris[, c("Sepal.Length", "Sepal.Width")])
+#' fit <- fastLmMatrix(X, Y)
+#' coef(fit)
+#'
+#' # Formula interface using SVD (method = 4L)
+#' fit_svd <- fastLmMatrix(
+#'   cbind(Sepal.Length, Sepal.Width) ~ Petal.Length + Petal.Width,
+#'   data = iris,
+#'   method = 4L
+#' )
+#' coef(fit_svd)
 #' @returns
 #' \code{fastLmMatrix()} returns a list with the following components:
 #' \item{coefficients}{\eqn{p \times k} matrix of coefficients.}

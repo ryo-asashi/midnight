@@ -41,6 +41,22 @@ fastLmMatrix(x, ...)
 \code{fastLmMatrix()} is a performance-optimized version of the standard \code{lm.fit()} function. Unlike \code{RcppEigen::fastLm()}, it is specifically designed to handle multivariate responses (\eqn{Y} as a matrix).
 It leverages the Eigen C++ template library for high-performance linear algebra, providing several decomposition methods with different trade-offs between speed and numerical stability.
 }
+\examples{
+# Matrix interface with a multivariate response matrix Y
+data(iris, package = "datasets")
+X <- model.matrix(~ Petal.Length + Petal.Width, data = iris)
+Y <- as.matrix(iris[, c("Sepal.Length", "Sepal.Width")])
+fit <- fastLmMatrix(X, Y)
+coef(fit)
+
+# Formula interface using SVD (method = 4L)
+fit_svd <- fastLmMatrix(
+  cbind(Sepal.Length, Sepal.Width) ~ Petal.Length + Petal.Width,
+  data = iris,
+  method = 4L
+)
+coef(fit_svd)
+}
 \seealso{
 \code{\link[stats]{lm.fit}}, \code{\link[RcppEigen]{fastLm}}
 }
