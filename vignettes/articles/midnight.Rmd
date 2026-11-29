@@ -14,19 +14,17 @@ pkgs <- c("midr", "ggplot2", "parsnip", "patchwork")
 install.packages(pkgs[!pkgs %in% list.files(.libPaths())])
 ```
 
-The **midnight** package is designed to provide robust modeling capabilities and highly optimized solvers, working seamlessly alongside the **midr** package.
-The core philosophy of **midnight** revolves around its two main functionalities:
+The **midnight** package is designed to provide robust modeling capabilities and highly optimized solvers, working seamlessly alongside the **midr** package. The core philosophy of **midnight** revolves around its two main functionalities:
 
-1. `mid_reg()`: A seamless **tidymodels** (**parsnip**) interface for intuitive model specification.
+1.  `mid_reg()`: A seamless **tidymodels** (**parsnip**) interface for intuitive model specification.
 
-2. `fastLmMatrix()`: High-performance multivariate least squares solvers designed for speed and efficiency.
+2.  `fastLmMatrix()`: High-performance multivariate least squares solvers designed for speed and efficiency.
 
 In addition to these core computational features, the package offers advanced visualization tools and integrated color themes.
 
 ## The Tidymodels Interface
 
-**midnight** fully integrates with the **tidymodels** ecosystem.
-The `mid_reg()` function allows you to specify models using the familiar **parsnip** syntax, enabling pipeline-based workflows for model fitting and hyperparameter tuning.
+**midnight** fully integrates with the **tidymodels** ecosystem. The `mid_reg()` function allows you to specify models using the familiar **parsnip** syntax, enabling pipeline-based workflows for model fitting and hyperparameter tuning.
 
 ```{r mid_reg, warning=FALSE}
 library(midr)
@@ -47,24 +45,25 @@ mid
 
 ## High-Performance Least Square Solvers
 
-For situations requiring fitting a surrogate model for multivariate responses, **midnight** provides highly optimized OLS solvers.
-You can compare standard **RcppEigen** implementations with the matrix-based solvers provided by **midnight**.
+For situations requiring fitting a surrogate model for multivariate responses, **midnight** provides highly optimized OLS solvers. You can compare standard **RcppEigen** implementations with the matrix-based solvers provided by **midnight**.
 
 ```{r}
 # standard RcppEigen solver
 fit1 <- RcppEigen::fastLm(
-  Ozone ~ Wind + Temp, na.omit(airquality)
+  Ozone ~ Wind + Temp,
+  data = na.omit(airquality)
 )
-print(as.matrix(fit1$coefficients))
 fit2 <- RcppEigen::fastLm(
-  Solar.R ~ Wind + Temp, na.omit(airquality)
+  Solar.R ~ Wind + Temp,
+  data = na.omit(airquality)
 )
-print(as.matrix(fit2$coefficients))
+cbind(coef(fit1), coef(fit2))
 # fastLmMatrix
 fit3 <- fastLmMatrix(
-  cbind(Ozone, Solar.R) ~ Wind + Temp, na.omit(airquality)
+  cbind(Ozone, Solar.R) ~ Wind + Temp,
+  data = na.omit(airquality)
 )
-print(fit3$coefficients)
+fit3 |> coef()
 ```
 
 Furthermore, you can use the Least Squares Solvers used in `mid_reg()` (and `interpret()`) to leverage this speed boost across your entire modeling pipeline by using `nightfall()`.
@@ -75,7 +74,7 @@ mids <- mid_reg(
   penalty = 5 # lambda
 ) |> set_engine(
   "midr",
-  method = "qr" # one of "qr", "unpivoted.qr", "ldlt", "llt", or "svd"  
+  method = "qr"
 ) |>
   fit(cbind(Ozone, Temp) ~ (Wind + Solar.R) ^ 2, airquality)
 

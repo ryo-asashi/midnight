@@ -11,7 +11,7 @@ knitr::opts_chunk$set(
   fig.path = "man/figures/README-",
   out.width = "100%",
   message = FALSE,
-  warnings = FALSE
+  warning = FALSE
 )
 library(tidymodels)
 ```
@@ -20,9 +20,11 @@ library(tidymodels)
 
 <!-- badges: start -->
 
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![R-CMD-check](https://github.com/ryo-asashi/midnight/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ryo-asashi/midnight/actions/workflows/R-CMD-check.yaml) [![CRAN status](https://www.r-pkg.org/badges/version/midnight)](https://CRAN.R-project.org/package=midnight)
+
 <!-- badges: end -->
 
-The 'midnight' package implements a 'parsnip' engine for the 'midr' package, allowing users to seamlessly fit, tune, and evaluate MID (Maximum Interpretation Decomposition) models with 'tidymodels' workflows. Development and augmentation of the package are driven by research from the "Moonlight Seminar 2025", a collaborative study group of actuaries from the Institute of Actuaries of Japan focused on advancing the practical applications of interpretable models.
+The 'midnight' package implements a 'parsnip' engine for the 'midr' package, allowing users to seamlessly fit, tune, and evaluate MID (Maximum Interpretation Decomposition) models with 'tidymodels' workflows. Development and augmentation of the package are driven by research from the Moonlight Seminar 2025, a collaborative study group of actuaries from the Institute of Actuaries of Japan focused on advancing the practical applications of interpretable models.
 
 ## Installation
 
@@ -49,14 +51,12 @@ midr_options(diverging = "kasane", qualitative = "ukiyoe")
 ```{r data}
 # split dataset into training / validating subsets
 set.seed(42)
-usecol <- c("mnth", "hr", "workingday", "weathersit",
-            "temp", "hum", "windspeed", "bikers")
-all <- ISLR2::Bikeshare |>
-  select(all_of(usecol)) |>
-  mutate(workingday = as.factor(workingday))
-holdout <- initial_split(all, prop = .5)
-train <- training(holdout)
-valid <- testing(holdout)
+holdout <- Bikeshare |>
+  select(mnth, hr, workingday, weathersit, temp, hum, windspeed, bikers) |>
+  mutate(workingday = as.factor(workingday)) |>
+  initial_split(prop = .5)
+train <- holdout |> training()
+valid <- holdout |> testing()
 ```
 
 ### First-Order MID Model
@@ -66,33 +66,25 @@ valid <- testing(holdout)
 mid_spec_1 <- mid_reg()
 mid_spec_1
 # fit the model
-mid_1 <- mid_spec_1 %>%
-  fit(bikers ~ ., train)
+mid_1 <- mid_spec_1 |> fit(bikers ~ ., train)
 mid_1
 # evaluate the model
-augment(mid_1, new_data = valid) %>%
-  rmse(truth = bikers, estimate = .pred)
+mid_1 |> augment(new_data = valid) |> rmse(truth = bikers, estimate = .pred)
 ```
 
 ```{r ggmid_1d_fit}
-imp_1 <- eval_importance(mid_1, data = train)
-wrap_plots(nrow = 2,
- ggmid(imp_1),
- ggmid(mid_1, "hr"),
- ggmid(mid_1, "temp"),
- ggmid(mid_1, "mnth")
+imp_1 <- mid_1 |> eval_importance(data = train)
+wrap_plots(
+  ggmid(imp_1), ggmid(mid_1, "hr"),
+  ggmid(mid_1, "temp"), ggmid(mid_1, "mnth"),
+  nrow = 2
 )
 ```
 
 ```{r persp_mid_1}
 par_monograph(mar = c(1, 1, 0, 0))
-persp(
-  extract_fit_engine(mid_1),
-  terms = "temp + hr",
-  theme = "kasane",
-  theta = 50,
-  phi = 20
-)
+mid_1 |> extract_fit_engine() |> 
+  persp(terms = "temp + hr", theme = "kasane", theta = 50, phi = 20)
 ```
 
 ### Second-Order MID Model
@@ -104,38 +96,30 @@ mid_spec_2 <- mid_reg(
   terms = bikers ~ .^2 # add interaction terms
 ) |>
   set_engine(
-    "midr",
+    engine = "midr",
     method = "llt" # for faster computation
   )
 mid_spec_2
 # fit the model
-mid_2 <- mid_spec_2 %>%
-  fit(bikers ~ ., train)
+mid_2 <- mid_spec_2 |> fit(bikers ~ ., train)
 mid_2
 # evaluate the model
-augment(mid_2, new_data = valid) %>%
-  rmse(truth = bikers, estimate = .pred)
+mid_2 |> augment(new_data = valid) |> rmse(truth = bikers, estimate = .pred)
 ```
 
 ```{r ggmid_2d_fit}
-imp_2 <- eval_importance(mid_2, data = train, by = "variable")
-wrap_plots(nrow = 2,
- ggmid(imp_2, max.nterms = 15),
- ggmid(mid_2, "hr"),
- ggmid(mid_2, "temp"),
- ggmid(mid_2, "hr*workingday")
+imp_2 <- mid_2 |> eval_importance(data = train, by = "variable")
+wrap_plots(
+  ggmid(imp_2), ggmid(mid_2, "hr"),
+  ggmid(mid_2, "temp"), ggmid(mid_2, "hr*workingday"),
+  nrow = 2
 )
 ```
 
 ```{r persp_mid_2}
 par_monograph(mar = c(1, 1, 0, 0))
-persp(
-  extract_fit_engine(mid_2),
-  terms = "temp*hr",
-  theme = "kasane",
-  theta = 50,
-  phi = 20
-)
+mid_2 |> extract_fit_engine() |>
+  persp(terms = "temp*hr", theme = "kasane", theta = 50, phi = 20)
 ```
 
 ## Tune MID Surrogate Models using 'tune'
@@ -159,16 +143,16 @@ mid_spec_3
 # define a cross validation method
 set.seed(42)
 ctrl <- control_bayes(verbose = TRUE)
-cv <- vfold_cv(train, v = 2)
+cv <- train |> vfold_cv(v = 2)
 # execute the parameter tuning
-tune_res <- mid_spec_3 %>%
+tune_res <- mid_spec_3 |>
   tune_bayes(
     bikers ~ ., # pass original data on to interpret()
     resamples = cv,
     iter = 50,
     control = ctrl
   )
-tune_best <- select_best(tune_res, metric = "rmse")
+tune_best <- tune_res |> select_best(metric = "rmse")
 tune_best
 ```
 
@@ -182,33 +166,25 @@ mid_spec_4 <- mid_reg(
 )
 mid_spec_4
 # fit the model
-mid_tune <- mid_spec_4 %>%
-  fit(bikers ~ ., train)
+mid_tune <- mid_spec_4 |> fit(bikers ~ ., train)
 mid_tune
 # evaluate the model
-augment(mid_tune, new_data = valid) %>%
-  rmse(truth = bikers, estimate = .pred)
+mid_tune |> augment(new_data = valid) |> rmse(truth = bikers, estimate = .pred)
 ```
 
 ```{r ggmid_tune_fit}
-imp_tune <- eval_importance(mid_tune, data = train)
-wrap_plots(nrow = 2,
- ggmid(imp_tune, max.nterms = 15),
- ggmid(mid_tune, "hr"),
- ggmid(mid_tune, "temp"),
- ggmid(mid_tune, "hr*workingday")
+imp_tune <- mid_tune |> eval_importance(data = train, by = "variable")
+wrap_plots(
+  ggmid(imp_tune), ggmid(mid_tune, "hr"),
+  ggmid(mid_tune, "temp"), ggmid(mid_tune, "hr*workingday"),
+  nrow = 2
 )
 ```
 
 ```{r persp_tuned_mid}
 par_monograph(mar = c(1, 1, 0, 0))
-persp(
-  extract_fit_engine(mid_tune),
-  terms = "temp*hr",
-  theme = "kasane",
-  theta = 50,
-  phi = 20
-)
+mid_tune |> extract_fit_engine() |>
+  persp(terms = "temp*hr", theme = "kasane", theta = 50, phi = 20)
 ```
 
 ## Compare MID Models
@@ -220,8 +196,9 @@ mids <- midlist(
   "2d" = extract_fit_engine(mid_2),
   "tuned" = extract_fit_engine(mid_tune)
 )
-wrap_plots(nrow = 2,
+wrap_plots(
   ggmid(mids, "hr"),
-  ggmid(mids, "temp", linewidth = 3/4)
+  ggmid(mids, "temp", linewidth = 3/4),
+  nrow = 2
 )
 ```
